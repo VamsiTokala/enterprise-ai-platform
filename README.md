@@ -4,10 +4,33 @@ This repository is an application-independent reference implementation for adopt
 
 ## Current scope
 
-The initial foundation is documentation-only. It establishes the platform direction, development guidelines, architecture, and Git ignore conventions. All runtime capabilities described below are planned.
+The platform publishes centralized standards and provides a local PowerShell script to distribute them. The AI Registry and MCP integrations are planned.
 
 - [AGENTS.md](AGENTS.md) defines development guidelines for contributors and coding agents in this repository.
 - [Architecture overview](docs/architecture/overview.md) describes component responsibilities, trust boundaries, and the proposed target architecture.
+
+## Centralized standards
+
+- [Engineering](standards/engineering.md) guides change design, maintainability, interface compatibility, dependency selection, and architecture decisions.
+- [Security](standards/security.md) defines control requirements for credentials, permissions, tool execution, repository access, and destructive operations.
+- [Testing](standards/testing.md) defines test coverage expectations, verification evidence, and the criteria for completing a change.
+
+AI instructions guide behavior. Enforceable security policies operate through configured harness controls, repository protections, CI gates, and service authorization. Teams adopt the standards within their own repositories and configure controls under their designated policy owners.
+
+### Distribute standards
+
+Use Git and PowerShell to run the script from a platform checkout with all three standards committed and no staged or unstaged changes to those files. Pass the root of a separate Git working tree where you have permission to update `AGENTS.md`.
+
+```powershell
+.\scripts\sync-standards.ps1 -TargetRepositoryPath 'C:\work\example-app'
+.\scripts\sync-standards.ps1 -TargetRepositoryPath 'C:\work\example-app' -Check
+```
+
+The script copies the standards from platform `HEAD` into a marked section of the target root's `AGENTS.md` and records the full platform commit SHA. Put application instructions outside that section. Sync creates the file if needed, preserves text outside the section, and leaves a current file untouched. Review and commit target changes separately.
+
+Check mode exits with code 0 when the section matches platform `HEAD`, including its SHA, and code 1 for drift or validation errors. An absent section counts as drift. Invalid repository paths or incomplete, repeated, or malformed markers fail before any write. Check mode performs no writes.
+
+Run the distribution tests with `.\tests\sync-standards.tests.ps1`. The tests use temporary Git repositories. Target repository owners control adoption and authorization to write.
 
 ## Architecture principles
 
@@ -19,11 +42,11 @@ The initial foundation is documentation-only. It establishes the platform direct
 
 ## Implementation roadmap
 
-Each phase is planned. Teams should be able to adopt earlier phases independently.
+Phase 1 has begun with publication of the standards. Teams should be able to adopt earlier phases independently.
 
 | Phase | Planned outcome |
 | --- | --- |
-| 1. Standards and local adoption | Publish versioned engineering standards, specification templates, reusable skills and plugins, context conventions, and approved MCP integration guidance. Pilot them with existing harnesses in one repository. |
+| 1. Standards and local adoption | Publish specification templates, reusable skills and plugins, context conventions, and approved MCP integration guidance. Pilot these materials and the published standards with existing harnesses in one repository. |
 | 2. Discovery and governance | Introduce the AI Registry and AI Catalog, including repository dependency discovery. Add deterministic security and quality checks and risk-based PR governance through existing CI and repository controls. |
 | 3. Evaluation and delivery | Establish AI Evals and a Software Factory workflow that takes an approved specification through proposal, validation, and review. Add narrowly scoped engineering agents where they address a measured need. |
 | 4. Fleet adoption | Extend execution to multiple repositories with per-repository permissions and review. Expand observability and FinOps so operators can track reliability, usage, and spend across teams. |

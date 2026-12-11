@@ -1,6 +1,6 @@
 # Platform architecture overview
 
-The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The current repository contains documentation and Git ignore rules. Every component and workflow described here is part of the proposed target architecture.
+The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The remaining components and workflows described here are proposed.
 
 ## Component responsibilities
 
