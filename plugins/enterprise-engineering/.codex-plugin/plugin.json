@@ -1,0 +1,6 @@
+{
+  "name": "enterprise-engineering",
+  "version": "1.0.0",
+  "description": "Reusable code review for enterprise engineering teams.",
+  "skills": "./skills/"
+}

@@ -4,7 +4,7 @@ This repository is an application-independent reference implementation for adopt
 
 ## Current scope
 
-The platform publishes centralized standards, provides a local PowerShell script to distribute them, and includes a reusable code-review skill. The AI Registry and MCP integrations are planned.
+The platform publishes centralized standards, provides a local PowerShell script to distribute them, and packages its code-review skill in a native Codex plugin. The AI Registry and MCP integrations are planned.
 
 - [AGENTS.md](AGENTS.md) defines development guidelines for contributors and coding agents in this repository.
 - [Architecture overview](docs/architecture/overview.md) describes component responsibilities, trust boundaries, and the proposed target architecture.
@@ -32,17 +32,64 @@ Use `-Check` for check-only mode. It performs no writes to the target repository
 
 Run the distribution tests with `.\tests\sync-standards.tests.ps1`. The tests use temporary Git repositories. Target repository owners control adoption and authorization to write.
 
-## Code-review skill
+## Enterprise engineering plugin
 
-Open the target repository in Codex with the [code-review skill](.agents/skills/code-review/SKILL.md) available under `.agents/skills/code-review/`. To reuse it in another repository, place the skill in that repository's `.agents/skills/code-review/` directory through its normal review process. [Codex skill locations](https://developers.openai.com/api/reference/cli)
+The [enterprise-engineering plugin](plugins/enterprise-engineering/.codex-plugin/plugin.json) packages the [code-review skill](plugins/enterprise-engineering/skills/code-review/SKILL.md). The [enterprise marketplace catalog](.agents/plugins/marketplace.json) points to the plugin directory relative to the repository root. Maintain the skill in the plugin directory.
 
-Invoke it in a review request like this.
+### Install from a local checkout
+
+From the platform repository root, register the checkout and install the plugin.
+
+```powershell
+codex plugin marketplace add .
+codex plugin add enterprise-engineering@enterprise-ai-platform
+```
+
+### Register from GitHub
+
+After the reviewed catalog and plugin are available in an approved private GitHub repository, register it using your authorized Git access. Replace the example owner and repository with the approved location. This is an alternative to registering a local checkout under the same marketplace name.
+
+```powershell
+codex plugin marketplace add your-org/enterprise-ai-platform --ref main
+codex plugin add enterprise-engineering@enterprise-ai-platform
+```
+
+Use a reviewed tag in place of `main` to stay on a release. Git-backed registration uses the catalog and package at the selected ref. [Codex marketplace documentation](https://developers.openai.com/plugins/build/plugins)
+
+### Verify and use from another repository
+
+From the target repository, confirm the plugin appears in the installed list and that Codex discovers the namespaced skill.
+
+```powershell
+codex plugin list --marketplace enterprise-ai-platform --json
+codex debug prompt-input "Review the changes." | Select-String "enterprise-engineering:code-review"
+```
+
+Open a new Codex session in that repository and select `enterprise-engineering:code-review` from the skill picker, or invoke it by name.
 
 ```text
-Use $code-review to review my branch against main and run the authorized project checks.
+Use $enterprise-engineering:code-review to review my branch against main and run the authorized project checks.
 ```
 
 You can also specify a pull request, commit range, or working-tree changes. The skill uses the target repository's instructions and adopted enterprise standards, discovers its verification commands, and reports findings, actual check results, and an approval recommendation. Formal approval and merge remain with the repository's designated reviewers.
+
+### Update or remove
+
+For a local source, update the registered checkout to the reviewed release and run `codex plugin add enterprise-engineering@enterprise-ai-platform` again. For a Git source, refresh the configured snapshot first, then reinstall the plugin.
+
+```powershell
+codex plugin marketplace upgrade enterprise-ai-platform
+codex plugin add enterprise-engineering@enterprise-ai-platform
+```
+
+To change a pinned ref, remove the marketplace registration and add it again with the new ref. To uninstall the plugin and then unregister the catalog, run the following commands.
+
+```powershell
+codex plugin remove enterprise-engineering@enterprise-ai-platform
+codex plugin marketplace remove enterprise-ai-platform
+```
+
+Codex CLI `0.175.0` provides marketplace refresh for Git sources and has no dedicated `plugin update` or `plugin validate` command. Use native listing and installation to check catalog and package resolution, then verify discovery in a new target-repository session. The `debug prompt-input` check verifies discovery without running a model review.
 
 ## Architecture principles
 
@@ -54,7 +101,7 @@ You can also specify a pull request, commit range, or working-tree changes. The 
 
 ## Implementation roadmap
 
-Phase 1 has begun with publication of the standards and the code-review skill. Teams should be able to adopt earlier phases independently.
+Phase 1 has begun with publication of the standards and packaging of the code-review skill. Teams should be able to adopt earlier phases independently.
 
 | Phase | Planned outcome |
 | --- | --- |

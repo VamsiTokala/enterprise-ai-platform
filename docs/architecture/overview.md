@@ -1,6 +1,6 @@
 # Platform architecture overview
 
-The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The [code-review skill](../../README.md#code-review-skill) is available for local use. The remaining components and workflows described here are proposed.
+The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The [enterprise engineering plugin](../../README.md#enterprise-engineering-plugin) packages the code-review skill for installation through a native Codex marketplace. The remaining components and workflows described here are proposed.
 
 ## Component responsibilities
 

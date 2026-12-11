@@ -1,0 +1,20 @@
+{
+  "name": "enterprise-ai-platform",
+  "interface": {
+    "displayName": "Enterprise AI Development Platform"
+  },
+  "plugins": [
+    {
+      "name": "enterprise-engineering",
+      "source": {
+        "source": "local",
+        "path": "./plugins/enterprise-engineering"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
