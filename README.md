@@ -28,7 +28,7 @@ Use Git and PowerShell to run the script from a platform checkout with all three
 
 The script copies the standards from platform `HEAD` into a marked section of the target root's `AGENTS.md` and records the full platform commit SHA. Put application instructions outside that section. Sync creates the file if needed, preserves text outside the section, and leaves a current file untouched. Review and commit target changes separately.
 
-Check mode exits with code 0 when the section matches platform `HEAD`, including its SHA, and code 1 for drift or validation errors. An absent section counts as drift. Invalid repository paths or incomplete, repeated, or malformed markers fail before any write. Check mode performs no writes.
+Use `-Check` for check-only mode. It performs no writes to the target repository and exits with code 0 when the section matches platform `HEAD`, including its SHA, or code 1 for drift or validation errors. An absent section counts as drift. Invalid repository paths or incomplete, repeated, or malformed markers fail before any write.
 
 Run the distribution tests with `.\tests\sync-standards.tests.ps1`. The tests use temporary Git repositories. Target repository owners control adoption and authorization to write.
 

@@ -53,6 +53,11 @@ try {
 
     $localOnly = '# Existing application instructions'
     [System.IO.File]::WriteAllText($agents, $localOnly, $utf8)
+    [System.IO.File]::SetLastWriteTimeUtc($agents, [DateTime]::UtcNow.AddDays(-1))
+    $localTimestamp = [System.IO.File]::GetLastWriteTimeUtc($agents)
+    Run-Sync 1 -Check
+    Assert-That ([System.IO.File]::ReadAllText($agents) -ceq $localOnly) 'Check mode modified an existing file without a managed section.'
+    Assert-That ([System.IO.File]::GetLastWriteTimeUtc($agents) -eq $localTimestamp) 'Check mode rewrote an existing file without a managed section.'
     Run-Sync 0
     Assert-That ([System.IO.File]::ReadAllText($agents) -ceq ($localOnly + "`n`n" + $created)) 'Sync did not preserve the unmarked file.'
 
