@@ -1,0 +1,64 @@
+{
+  "capabilities": [
+    {
+      "id": "plugin.enterprise-engineering",
+      "type": "plugin",
+      "owner": "Platform repository maintainers",
+      "source": {
+        "marketplacePath": ".agents/plugins/marketplace.json",
+        "plugin": "enterprise-engineering"
+      },
+      "distribution": "codex-marketplace",
+      "supportedRuntimes": ["Codex CLI 0.175.0"],
+      "requiredPermissions": [
+        "Read access to the registered marketplace source to install the plugin",
+        "Explicit Codex trust to run the optional bundled hook"
+      ],
+      "riskClassification": "low",
+      "maturity": "experimental",
+      "lifecycleStatus": "draft",
+      "approvalStatus": "not-approved",
+      "evaluationStatus": "not-evaluated"
+    },
+    {
+      "id": "skill.enterprise-engineering.code-review",
+      "type": "skill",
+      "owner": "Platform repository maintainers",
+      "source": {
+        "pluginCapabilityId": "plugin.enterprise-engineering",
+        "skillPath": "code-review/SKILL.md"
+      },
+      "supportedRuntimes": ["Codex CLI 0.175.0"],
+      "requiredPermissions": [
+        "Read access to the target repository and applicable review instructions",
+        "Explicit authorization to execute applicable project verification commands"
+      ],
+      "riskClassification": "medium",
+      "maturity": "experimental",
+      "lifecycleStatus": "draft",
+      "approvalStatus": "not-approved",
+      "evaluationStatus": "not-evaluated"
+    },
+    {
+      "id": "hook.enterprise-engineering.deny-force-push",
+      "type": "hook",
+      "name": "Git force-push guardrail",
+      "description": "Denies explicit Git force-push operations in Codex shell tool calls.",
+      "owner": "Platform repository maintainers",
+      "source": {
+        "pluginCapabilityId": "plugin.enterprise-engineering",
+        "event": "PreToolUse"
+      },
+      "supportedRuntimes": ["Codex CLI 0.175.0 on Windows with Windows PowerShell"],
+      "requiredPermissions": [
+        "Explicit Codex hook trust and host permission to execute the packaged PowerShell script",
+        "Write access to the plugin data directory for the decision log"
+      ],
+      "riskClassification": "medium",
+      "maturity": "experimental",
+      "lifecycleStatus": "draft",
+      "approvalStatus": "not-approved",
+      "evaluationStatus": "not-evaluated"
+    }
+  ]
+}

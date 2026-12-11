@@ -1,14 +1,14 @@
 # Platform architecture overview
 
-The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The [enterprise engineering plugin](../../README.md#enterprise-engineering-plugin) packages the code-review skill for installation through a native Codex marketplace. The remaining components and workflows described here are proposed.
+The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The [enterprise engineering plugin](../../README.md#enterprise-engineering-plugin) packages the code-review skill for installation through a native Codex marketplace. The [file-based AI Registry](../../README.md#ai-registry) records governance metadata for both capabilities. The remaining components and workflows described here are proposed.
 
 ## Component responsibilities
 
 | Capability | Responsibility and boundary |
 | --- | --- |
 | Centralized AI engineering standards | Publish versioned guidance, specifications, and control requirements. Application teams adopt compatible versions. Enforcement belongs to CI, repository rules, and service authorization. |
-| Agent skills and plugins | Package reusable instructions and integrations for existing harnesses. Harnesses retain responsibility for sessions, tool calls, and native approval prompts. |
-| AI Registry | Maintain authoritative records for approved AI assets such as skills, plugins, models, and MCP integrations. Records carry ownership, version, and approval status. Runtime enforcement consumes those records through policy. |
+| Agent skills and plugins | Package reusable instructions and integrations for existing harnesses. The enterprise engineering plugin includes an advisory review skill and an experimental local force-push hook. Codex handles hook trust and tool execution. Repository rulesets enforce restrictions at the remote. |
+| AI Registry | Track capability ownership, version, risk, and governance status. The current registry is a versioned file validated against the native marketplace and plugin sources. Runtime enforcement remains with configured controls. |
 | AI Catalog and dependency discovery | Provide a searchable view of repositories, AI assets, and their declared or discovered dependencies. Track provenance and freshness. Use the Registry for approval status. |
 | MCP integrations | Expose approved external tools and context through existing MCP clients and servers. Scope identities and permissions to the task. The destination service authorizes each operation. |
 | Context engineering | Assemble task-relevant instructions, specifications, and source material from permitted sources. Retain provenance and filter sensitive content before it reaches a model. |

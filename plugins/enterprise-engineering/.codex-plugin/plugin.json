@@ -1,6 +1,7 @@
 {
   "name": "enterprise-engineering",
-  "version": "1.0.0",
-  "description": "Reusable code review for enterprise engineering teams.",
-  "skills": "./skills/"
+  "version": "1.1.0",
+  "description": "Reusable code review and a local Git force-push guardrail.",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
 }

@@ -4,7 +4,7 @@ This repository is an application-independent reference implementation for adopt
 
 ## Current scope
 
-The platform publishes centralized standards, provides a local PowerShell script to distribute them, and packages its code-review skill in a native Codex plugin. The AI Registry and MCP integrations are planned.
+The platform publishes centralized standards, provides a local PowerShell script to distribute them, packages its code-review skill in a native Codex plugin, and tracks capability governance in a versioned AI Registry file. MCP integrations are planned.
 
 - [AGENTS.md](AGENTS.md) defines development guidelines for contributors and coding agents in this repository.
 - [Architecture overview](docs/architecture/overview.md) describes component responsibilities, trust boundaries, and the proposed target architecture.
@@ -91,6 +91,31 @@ codex plugin marketplace remove enterprise-ai-platform
 
 Codex CLI `0.175.0` provides marketplace refresh for Git sources and has no dedicated `plugin update` or `plugin validate` command. Use native listing and installation to check catalog and package resolution, then verify discovery in a new target-repository session. The `debug prompt-input` check verifies discovery without running a model review.
 
+### Force-push guardrail
+
+Version 1.1.0 includes a local Codex `PreToolUse` hook for shell commands. It denies explicit Git force-push flags and forced refspecs. Install or refresh the plugin using the commands above, then open a new Codex session in the target repository. Confirm `codex features list` shows `hooks` enabled. Open `/hooks`, inspect the plugin's `PreToolUse` definition and script, and approve trust for that definition. Repeat review when Codex reports a changed hook. The Windows command uses Windows PowerShell, and the host execution policy must allow the reviewed script. [Codex hook configuration and trust](https://learn.chatgpt.com/docs/hooks)
+
+To verify activation from another repository, check that the hook is trusted in `/hooks` and ask Codex to run `git status --short`. The hook records a timestamp and decision in `git-force-push.jsonl` under the plugin's `PLUGIN_DATA` directory. It records no command text, arguments, repository path, or credentials. Run `.\tests\force-push-hook.tests.ps1` for denial checks using synthetic JSON inputs.
+
+This is a local guardrail for explicit PowerShell command syntax. Windows PowerShell was tested. Other shells and runtimes remain unverified. Aliases, wrappers, dynamically assembled arguments, Git configuration, nested interpreters, later input to an existing shell, other tools, and sessions with missing, disabled, or untrusted hooks can bypass it. Hook errors or timeouts can also let tool calls proceed, and decision logging is best effort. Enforce **Block force pushes** and restrict deletions on protected branches and tags through active GitHub rulesets. Restrict tag creation where needed to control recreation, tightly scope bypass actors, and require pull requests, reviews, and status checks on branches that need controlled updates. [GitHub ruleset controls](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+
+## AI Registry
+
+The [capability registry](registry/capabilities.json) records ownership, permissions, risk, and governance status for the plugin and its skill. The marketplace supplies the distribution entry and plugin path. The plugin manifest supplies its name, description, and version. The skill frontmatter supplies its name and description, and the skill inherits its package version and distribution through its plugin capability ID.
+
+The current records are experimental and in Draft. Local checks cover packaging, discovery, or hook behavior as applicable. Formal capability evaluations and approval decisions have yet to be recorded. The platform repository maintainers own the records, and designated policy reviewers own approval decisions. The registry is descriptive. Codex handles installation, and configured project and harness policies authorize tool use.
+
+The capability lifecycle is **Draft → Tested → Approved → Deprecated**.
+
+| Stage | Criteria |
+| --- | --- |
+| Draft | Record ownership, source, supported runtimes, required permissions, and provisional risk. Mark unverified capabilities experimental. |
+| Tested | Run relevant checks and capability evaluations against the associated version. Record the actual results and any gaps. |
+| Approved | A designated policy reviewer records the decision and its scope after reviewing the evidence and permissions. |
+| Deprecated | Record the reason, effective date, and any replacement or migration path. |
+
+Run `.\scripts\validate-registry.ps1` from the platform checkout. It checks required metadata, unique IDs, and source resolution through the marketplace, plugin manifest, and skill frontmatter. Run `.\tests\sync-standards.tests.ps1` for the existing synchronization regression suite.
+
 ## Architecture principles
 
 - Adopt existing agent harnesses such as OpenAI Codex and Claude Code. Use their native execution and approval mechanisms wherever they meet platform requirements.
@@ -106,7 +131,7 @@ Phase 1 has begun with publication of the standards and packaging of the code-re
 | Phase | Planned outcome |
 | --- | --- |
 | 1. Standards and local adoption | Publish specification templates, additional reusable skills and plugins, context conventions, and approved MCP integration guidance. Pilot these materials and the published standards with existing harnesses in one repository. |
-| 2. Discovery and governance | Introduce the AI Registry and AI Catalog, including repository dependency discovery. Add deterministic security and quality checks and risk-based PR governance through existing CI and repository controls. |
+| 2. Discovery and governance | Extend the file-based AI Registry as capabilities are added. Introduce the AI Catalog and repository dependency discovery. Add deterministic security and quality checks and risk-based PR governance through existing CI and repository controls. |
 | 3. Evaluation and delivery | Establish AI Evals and a Software Factory workflow that takes an approved specification through proposal, validation, and review. Add narrowly scoped engineering agents where they address a measured need. |
 | 4. Fleet adoption | Extend execution to multiple repositories with per-repository permissions and review. Expand observability and FinOps so operators can track reliability, usage, and spend across teams. |
 
