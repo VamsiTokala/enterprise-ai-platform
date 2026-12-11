@@ -33,6 +33,8 @@ try {
     Copy-Item -LiteralPath (Join-Path $repository 'standards'), (Join-Path $repository 'scripts') -Destination $platform -Recurse
     Run-Git $platform @('init', '-q')
     Run-Git $target @('init', '-q')
+    $upstream = 'https://github.com/VamsiTokala/enterprise-ai-platform'
+    Run-Git $platform @('remote', 'add', 'origin', ($upstream.Replace('https://', 'https://fixture-user:fixture-token@') + '.git'))
     Run-Sync 1
     Assert-That (!(Test-Path -LiteralPath $agents)) 'Uncommitted sources created AGENTS.md.'
     Run-Git $platform @('add', '--', 'standards')
@@ -43,11 +45,21 @@ try {
     Assert-That (!(Test-Path -LiteralPath $agents)) 'Check mode created AGENTS.md.'
     Run-Sync 0
     $created = [System.IO.File]::ReadAllText($agents)
+    Assert-That ($created.Contains("Source repository: <$upstream>")) 'Approved upstream URL missing.'
     Assert-That ($created.Contains("Source Git commit: $sha")) 'Source SHA missing.'
+    Assert-That ($created -notmatch 'fixture-user|fixture-token') 'Remote credentials appeared in the managed section.'
     foreach ($name in 'engineering', 'security', 'testing') {
         $sourcePath = Join-Path $platform "standards/$name.md"
         $source = [System.IO.File]::ReadAllText($sourcePath).Replace("`r`n", "`n").TrimEnd("`n")
+        $source = $source.Replace('](security.md)', '](#enterprise-standard-security)')
+        $source = $source.Replace('](testing.md)', '](#enterprise-standard-testing)')
         Assert-That ($created.Contains($source)) "Missing content from $name.md."
+        Assert-That ($created.Contains("[standards/$name.md]($upstream/blob/$sha/standards/$name.md)")) "Commit-pinned source link missing for $name.md."
+    }
+    foreach ($name in 'security', 'testing') {
+        Assert-That ($created.Contains("](#enterprise-standard-$name)")) "Embedded link missing for $name.md."
+        Assert-That ($created.Contains(('<a name="enterprise-standard-{0}"></a>' -f $name))) "Embedded anchor missing for $name.md."
+        Assert-That (!$created.Contains("]($name.md)")) "Broken relative link remains for $name.md."
     }
     Write-Output 'PASS synchronization and source provenance'
 
@@ -64,7 +76,10 @@ try {
     $before = "# Local instructions`r`nKeep this $([char] 0x00E9).`r`n`r`n"
     $after = "`r`n`r`n## More local instructions`r`nKeep this too."
     $section = $created.TrimEnd("`n").Replace("`n", "`r`n")
-    $drifted = $before + $section.Replace($sha, 'outdated') + $after
+    $oldSection = $section -replace '(?m)^(?:Source repository:|\- \[standards/|<a name="enterprise-standard-)[^\r\n]*\r\n', ''
+    $oldSection = $oldSection.Replace('](#enterprise-standard-security)', '](security.md)')
+    $oldSection = $oldSection.Replace('](#enterprise-standard-testing)', '](testing.md)')
+    $drifted = $before + $oldSection + $after
     [System.IO.File]::WriteAllText($agents, $drifted, $utf8)
     Run-Sync 1 -Check
     Assert-That ([System.IO.File]::ReadAllText($agents) -ceq $drifted) 'Check mode modified a drifted file.'

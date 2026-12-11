@@ -9,6 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $beginMarker = '<!-- BEGIN ENTERPRISE-MANAGED STANDARDS -->'
 $endMarker = '<!-- END ENTERPRISE-MANAGED STANDARDS -->'
+$upstreamUrl = 'https://github.com/VamsiTokala/enterprise-ai-platform'
 $utf8 = [System.Text.UTF8Encoding]::new($false, $true)
 
 function Invoke-Git {
@@ -40,13 +41,30 @@ try {
     }
     $sha = Invoke-Git $platform @('rev-parse', '--verify', 'HEAD^{commit}')
 
-    $sections = @($beginMarker, '## Enterprise-managed standards', "Source Git commit: $sha", '')
+    $sections = @(
+        $beginMarker
+        '## Enterprise-managed standards'
+        ''
+        "Source repository: <$upstreamUrl>"
+        "Source Git commit: $sha"
+        ''
+    )
+    foreach ($source in $sources) {
+        $sections += "- [${source}]($upstreamUrl/blob/$sha/$source)"
+    }
+    $sections += ''
     $encoding = [Console]::OutputEncoding
     try {
         [Console]::OutputEncoding = $utf8
         foreach ($source in $sources) {
             $lines = Invoke-Git $platform @('show', "${sha}:$source")
-            $sections += ($lines -join "`n").TrimEnd([char] "`n")
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($source)
+            $content = ($lines -join "`n").TrimEnd([char] "`n")
+            $content = $content.Replace('](security.md)', '](#enterprise-standard-security)')
+            $content = $content.Replace('](testing.md)', '](#enterprise-standard-testing)')
+            $sections += '<a name="enterprise-standard-{0}"></a>' -f $name
+            $sections += ''
+            $sections += $content
             $sections += ''
         }
     }
