@@ -1,6 +1,23 @@
 {
   "capabilities": [
     {
+      "id": "plugin.enterprise-lab-tools",
+      "type": "plugin",
+      "owner": "Platform repository maintainers",
+      "source": {
+        "marketplacePath": ".agents/plugins/marketplace.json",
+        "plugin": "enterprise-lab-tools"
+      },
+      "distribution": "codex-marketplace",
+      "supportedRuntimes": ["Codex CLI 0.177.4"],
+      "requiredPermissions": ["Launch SampleMcp from PATH", "Read synthetic samples on loopback"],
+      "riskClassification": "medium",
+      "maturity": "experimental",
+      "lifecycleStatus": "draft",
+      "approvalStatus": "development-only",
+      "evaluationStatus": "not-evaluated"
+    },
+    {
       "id": "plugin.enterprise-engineering",
       "type": "plugin",
       "owner": "Platform repository maintainers",

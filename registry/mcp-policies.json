@@ -1,0 +1,12 @@
+{
+  "enterprise-lab": {
+    "pluginCapabilityId": "plugin.enterprise-lab-tools",
+    "repository": "https://github.com/VamsiTokala/enterprise-mcp-server",
+    "command": "SampleMcp",
+    "tools": ["get_sample_status"],
+    "permissions": ["samples:read"],
+    "env": {
+      "Samples__BaseUrl": "http://127.0.0.1:5000"
+    }
+  }
+}

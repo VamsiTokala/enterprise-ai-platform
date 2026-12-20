@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "enterprise-lab": {
+      "command": "SampleMcp",
+      "env": {
+        "Samples__BaseUrl": "http://127.0.0.1:5000"
+      }
+    }
+  }
+}

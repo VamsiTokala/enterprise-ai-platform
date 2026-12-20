@@ -1,0 +1,6 @@
+{
+  "name": "enterprise-lab-tools",
+  "version": "0.1.0",
+  "description": "Read synthetic sample status with a locally installed SampleMcp server. Development only.",
+  "mcpServers": "./.mcp.json"
+}

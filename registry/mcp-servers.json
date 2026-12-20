@@ -1,0 +1,18 @@
+{
+  "servers": [
+    {
+      "id": "enterprise-lab",
+      "owner": "Platform repository maintainers",
+      "repository": "https://github.com/VamsiTokala/enterprise-mcp-server",
+      "version": "439ff7af8e24f943c030fdcbe27369a228bc4704",
+      "pluginCapabilityId": "plugin.enterprise-lab-tools",
+      "transport": "stdio",
+      "command": "SampleMcp",
+      "tools": ["get_sample_status"],
+      "permissions": ["samples:read"],
+      "authentication": "local-process",
+      "approvalStatus": "development-only",
+      "productionApproval": "not-approved"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ This repository is an application-independent reference implementation for adopt
 
 ## Current scope
 
-The platform publishes centralized standards, provides a local PowerShell script to distribute them, packages its code-review skill in a native Codex plugin, and tracks capability governance in a versioned AI Registry file. MCP integrations are planned.
+The platform publishes centralized standards, distributes them with PowerShell, and provides two native Codex plugins. The engineering plugin packages code review and a Git hook. The [lab tools plugin](docs/mcp.md) distributes a local MCP configuration for synthetic development only. Production use is unapproved.
 
 - [AGENTS.md](AGENTS.md) defines development guidelines for contributors and coding agents in this repository.
 - [Architecture overview](docs/architecture/overview.md) describes component responsibilities, trust boundaries, and the proposed target architecture.
@@ -82,7 +82,7 @@ codex plugin marketplace upgrade enterprise-ai-platform
 codex plugin add enterprise-engineering@enterprise-ai-platform
 ```
 
-To change a pinned ref, remove the marketplace registration and add it again with the new ref. To uninstall the plugin and then unregister the catalog, run the following commands.
+To change a pinned ref, remove the marketplace registration and add it again with the new ref. To uninstall the engineering plugin, run the first command. Run the second only if no other plugin needs the shared marketplace.
 
 ```powershell
 codex plugin remove enterprise-engineering@enterprise-ai-platform
@@ -101,9 +101,11 @@ This is a local guardrail for explicit PowerShell command syntax. Windows PowerS
 
 ## AI Registry
 
+The [MCP inventory](registry/mcp-servers.json) links server revisions, tools, permissions, authentication and approval scope to plugin capabilities. Follow the [installation, discovery, upgrade and rollback guide](docs/mcp.md). Validate both registries with `./scripts/validate-registry.ps1` and run `./tests/mcp-registry.tests.ps1` for configuration regressions.
+
 The [capability registry](registry/capabilities.json) records ownership, permissions, risk, and governance status for the plugin and its skill. The marketplace supplies the distribution entry and plugin path. The plugin manifest supplies its name, description, and version. The skill frontmatter supplies its name and description, and the skill inherits its package version and distribution through its plugin capability ID.
 
-The current records are experimental and in Draft. Local checks cover packaging, discovery, or hook behavior as applicable. Formal capability evaluations and approval decisions have yet to be recorded. The platform repository maintainers own the records, and designated policy reviewers own approval decisions. The registry is descriptive. Codex handles installation, and configured project and harness policies authorize tool use.
+The current capabilities are experimental and in Draft. The lab pilot has development-only scope. Engineering capabilities remain unapproved and formal evaluations are pending. Platform repository maintainers own the records, and designated policy reviewers own approval decisions. Codex handles installation. Configured project, harness and service policies enforce access independently of registry metadata.
 
 The capability lifecycle is **Draft → Tested → Approved → Deprecated**.
 

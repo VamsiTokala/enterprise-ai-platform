@@ -1,6 +1,6 @@
 # Platform architecture overview
 
-The Enterprise AI Development Platform provides shared engineering capabilities to independently owned application repositories. The [centralized standards](../../README.md#centralized-standards) are published and can be distributed using a local PowerShell script. The [enterprise engineering plugin](../../README.md#enterprise-engineering-plugin) packages the code-review skill for installation through a native Codex marketplace. The [file-based AI Registry](../../README.md#ai-registry) records governance metadata for both capabilities. The remaining components and workflows described here are proposed.
+The Enterprise AI Development Platform distributes [standards](../../README.md#centralized-standards) through PowerShell and [engineering tools](../../README.md#enterprise-engineering-plugin) through the native Codex marketplace. The same marketplace distributes [enterprise-lab-tools](../mcp.md) for synthetic local development only. The [file-based AI Registry](../../README.md#ai-registry) links the server inventory to plugin capabilities. Production MCP use is unapproved. The broader catalog and orchestration workflows remain proposed.
 
 ## Component responsibilities
 
@@ -10,7 +10,7 @@ The Enterprise AI Development Platform provides shared engineering capabilities 
 | Agent skills and plugins | Package reusable instructions and integrations for existing harnesses. The enterprise engineering plugin includes an advisory review skill and an experimental local force-push hook. Codex handles hook trust and tool execution. Repository rulesets enforce restrictions at the remote. |
 | AI Registry | Track capability ownership, version, risk, and governance status. The current registry is a versioned file validated against the native marketplace and plugin sources. Runtime enforcement remains with configured controls. |
 | AI Catalog and dependency discovery | Provide a searchable view of repositories, AI assets, and their declared or discovered dependencies. Track provenance and freshness. Use the Registry for approval status. |
-| MCP integrations | Expose approved external tools and context through existing MCP clients and servers. Scope identities and permissions to the task. The destination service authorizes each operation. |
+| MCP integrations | Codex launches a separately built SampleMcp over stdio. The process reads a synthetic loopback API. Inventory checks run offline. Host permissions, Codex policies and downstream services control runtime access. |
 | Context engineering | Assemble task-relevant instructions, specifications, and source material from permitted sources. Retain provenance and filter sensitive content before it reaches a model. |
 | Security guardrails | Enforce least privilege and data access at trust boundaries. Apply deterministic controls such as secret scanning, tool allowlists, and repository protections where applicable. |
 | Specification-driven development | Capture intent, constraints, and acceptance criteria in versioned specifications. Link proposals, validation results, and review decisions to the specification. |
